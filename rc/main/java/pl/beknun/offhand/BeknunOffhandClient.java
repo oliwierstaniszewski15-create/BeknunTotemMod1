@@ -1,4 +1,5 @@
 
+
 package pl.beknun.offhand;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -14,7 +15,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
-public final class BeknunOffhandClient implements ClientModInitializer {
+public class BeknunOffhandClient implements ClientModInitializer {
 
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(
@@ -23,10 +24,10 @@ public final class BeknunOffhandClient implements ClientModInitializer {
                     )
             );
 
-    private static final KeyMapping SWAP_TOTEM_KEY =
+    private static final KeyMapping SWAP_KEY =
             KeyBindingHelper.registerKeyBinding(
                     new KeyMapping(
-                            "key.beknunoffhand.swap_totem",
+                            "key.beknunoffhand.swap",
                             InputConstants.Type.KEYSYM,
                             GLFW.GLFW_KEY_C,
                             CATEGORY
@@ -36,13 +37,13 @@ public final class BeknunOffhandClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (SWAP_TOTEM_KEY.consumeClick()) {
+            while (SWAP_KEY.consumeClick()) {
                 swapTotem(client);
             }
         });
     }
 
-    private static void swapTotem(Minecraft client) {
+    private void swapTotem(Minecraft client) {
         if (client.player == null ||
                 client.gameMode == null ||
                 !(client.screen instanceof InventoryScreen)) {
@@ -50,7 +51,6 @@ public final class BeknunOffhandClient implements ClientModInitializer {
         }
 
         var player = client.player;
-        var handler = player.inventoryMenu;
 
         for (int i = 0; i < 36; i++) {
             if (!player.getInventory().getItem(i)
@@ -61,7 +61,7 @@ public final class BeknunOffhandClient implements ClientModInitializer {
             int slot = i < 9 ? 36 + i : i;
 
             client.gameMode.handleInventoryMouseClick(
-                    handler.containerId,
+                    player.inventoryMenu.containerId,
                     slot,
                     40,
                     ClickType.SWAP,
@@ -69,15 +69,10 @@ public final class BeknunOffhandClient implements ClientModInitializer {
             );
 
             player.displayClientMessage(
-                    Component.literal("BeknunOffhand: Totem swapped!"),
+                    Component.literal("§6BeknunOffhand §a» Totem swapped!"),
                     true
             );
             return;
         }
-
-        player.displayClientMessage(
-                Component.literal("BeknunOffhand: No totem in inventory."),
-                true
-        );
     }
 }
